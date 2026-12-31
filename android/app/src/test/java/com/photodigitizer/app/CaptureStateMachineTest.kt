@@ -56,7 +56,12 @@ class CaptureStateMachineTest {
         sm.markCalibrationComplete()
         assertEquals(CaptureState.EMPTY, sm.state)
 
-        // Print arrives
+        // Print arrives -> transitions EMPTY -> SETTLING
+        val o0 = sm.onFrame(goodPrint(920), cfg)
+        assertEquals(CaptureState.SETTLING, o0.state)
+        assertFalse(o0.shouldTriggerCapture)
+
+        // First clean frame inside SETTLING starts 700ms countdown
         val o1 = sm.onFrame(goodPrint(1_000), cfg)
         assertEquals(CaptureState.SETTLING, o1.state)
         assertFalse(o1.shouldTriggerCapture)
@@ -100,7 +105,8 @@ class CaptureStateMachineTest {
     fun printLeftForFiveMinutesCapturesExactlyOnce() {
         val sm = CaptureStateMachine { "m1" }
         sm.markCalibrationComplete()
-        sm.onFrame(goodPrint(0), cfg)
+        sm.onFrame(goodPrint(0), cfg)   // EMPTY -> SETTLING
+        sm.onFrame(goodPrint(100), cfg) // start 700ms hold
         val cap = sm.onFrame(goodPrint(800), cfg)
         assertTrue(cap.shouldTriggerCapture)
         sm.onCaptureSaved()
