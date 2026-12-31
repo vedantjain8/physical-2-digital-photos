@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: photo-digitizer-server
+Version: 0.1.0
+Summary: Backend receiver, processor, and Immich 4.0.0 uploader for hands-free photo digitization.
+Requires-Python: >=3.11
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: uvicorn[standard]<1.0,>=0.32
+Requires-Dist: python-multipart<1.0,>=0.0.18
+Requires-Dist: pydantic<3.0,>=2.9
+Requires-Dist: pydantic-settings<3.0,>=2.6
+Requires-Dist: opencv-python-headless<5.0,>=4.10
+Requires-Dist: numpy<3.0,>=1.26
+Requires-Dist: Pillow<13.0,>=11.0
+Requires-Dist: httpx<1.0,>=0.28
+Provides-Extra: dev
+Requires-Dist: pytest<10.0,>=8.3; extra == "dev"
+Requires-Dist: pytest-asyncio<2.0,>=0.24; extra == "dev"

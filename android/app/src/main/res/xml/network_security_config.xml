@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android network_security_config.xml does NOT support CIDR ranges (e.g. 100.64.0.0/10
+  for Tailscale or 192.168.0.0/16 for LAN). Because this public repository keeps the
+  server IP/hostname fully dynamic in user Settings, cleartext HTTP must be permitted
+  at base-config level.
+
+  Security trade-off:
+  - Over Tailscale (recommended): traffic is encrypted end-to-end by WireGuard even
+    when the inner URL uses http://<tailscale-ip>:<port>.
+  - Over plain trusted home LAN: unencrypted on Wi-Fi; do NOT point the app at
+    untrusted networks or public HTTP endpoints.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

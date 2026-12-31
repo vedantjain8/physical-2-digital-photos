@@ -1,0 +1,41 @@
+# Secrets & local config
+.env
+.env.local
+*.jks
+*.keystore
+signing.properties
+
+# Runtime data
+data/
+server/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/captures/
+android/.idea/
+*.iml
+*.apk
+*.aab
+
+# MediaPipe model (downloaded during setup or CI if not bundled)
+*.task
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+graphify-out/

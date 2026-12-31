@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photo Digitizer Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Photo Digitizer</h1>
+      <span id="connBadge" class="badge badge-muted">Connecting...</span>
+    </div>
+    <div class="topbar-actions">
+      <label class="toggle">
+        <input type="checkbox" id="autoRefresh" checked />
+        <span>Live (2s)</span>
+      </label>
+      <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+      <button id="tokenBtn" class="btn btn-secondary">API Token</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live observability metrics -->
+    <section class="stats-grid" id="statsGrid">
+      <div class="stat-card"><span class="stat-label">Total Scans</span><strong id="statTotal">0</strong></div>
+      <div class="stat-card"><span class="stat-label">Throughput</span><strong id="statRate">0/m</strong></div>
+      <div class="stat-card"><span class="stat-label">Queued / Active</span><strong id="statActive">0</strong></div>
+      <div class="stat-card warn"><span class="stat-label">Needs Review</span><strong id="statReview">0</strong></div>
+      <div class="stat-card ok"><span class="stat-label">Uploaded</span><strong id="statUploaded">0</strong></div>
+      <div class="stat-card err"><span class="stat-label">Failed</span><strong id="statFailed">0</strong></div>
+      <div class="stat-card"><span class="stat-label">Workers</span><strong id="statWorkers">0</strong></div>
+      <div class="stat-card"><span class="stat-label">Immich</span><strong id="statImmich">-</strong></div>
+    </section>
+
+    <!-- Multi-phone devices + recent errors -->
+    <section class="obs-row">
+      <div class="panel">
+        <h2>Connected Phones</h2>
+        <div id="devicesList" class="table-wrap"><p class="muted">No devices yet.</p></div>
+      </div>
+      <div class="panel">
+        <h2>Recent Errors</h2>
+        <div id="errorsList" class="table-wrap"><p class="muted">No errors.</p></div>
+      </div>
+    </section>
+
+    <!-- Filter & Search -->
+    <section class="toolbar">
+      <div class="tabs" id="statusTabs">
+        <button class="tab active" data-status="all">All</button>
+        <button class="tab" data-status="needs_review">Needs Review</button>
+        <button class="tab" data-status="active">Queued / Active</button>
+        <button class="tab" data-status="uploaded">Uploaded</button>
+        <button class="tab" data-status="failed">Failed</button>
+      </div>
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Search #0042, device, media ID..." />
+        <select id="deviceFilter">
+          <option value="">All phones</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="gallery"></section>
+  </main>
+
+  <!-- Inspection & Crop/Rotate Editor Modal -->
+  <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Scan #----</h2>
+          <span id="modalSubtitle" class="muted"></span>
+        </div>
+        <button id="closeModalBtn" class="btn btn-secondary">Close</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="editor-pane">
+          <div class="view-toggle">
+            <button id="viewRawBtn" class="btn btn-small active">Edit Crop (Raw)</button>
+            <button id="viewProcBtn" class="btn btn-small">Processed Preview</button>
+            <span class="hint">Drag the 4 yellow corners to adjust crop</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cropCanvas"></canvas>
+            <img id="processedImg" class="hidden" alt="Processed preview" />
+          </div>
+        </div>
+
+        <div class="controls-pane">
+          <div class="control-group">
+            <h3>Rotation</h3>
+            <div class="btn-row">
+              <button id="rotLeftBtn" class="btn btn-secondary">↺ 90°</button>
+              <button id="rot180Btn" class="btn btn-secondary">180°</button>
+              <button id="rotRightBtn" class="btn btn-secondary">↻ 90°</button>
+              <button id="rotAutoBtn" class="btn btn-secondary">Auto</button>
+            </div>
+            <p class="muted" id="rotStatus">Rotation: 0°</p>
+          </div>
+
+          <div class="control-group">
+            <h3>Border & Crop</h3>
+            <label class="toggle">
+              <input type="checkbox" id="keepBorderToggle" />
+              <span>Keep white border</span>
+            </label>
+            <div class="btn-row">
+              <button id="resetQuadBtn" class="btn btn-secondary">Reset Corners</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Actions</h3>
+            <button id="saveReprocessBtn" class="btn btn-primary full">Save &amp; Reprocess</button>
+            <button id="approveBtn" class="btn btn-ok full">Approve &amp; Queue Upload</button>
+            <button id="retryUploadBtn" class="btn btn-secondary full">Retry Upload</button>
+          </div>
+
+          <div class="control-group meta-box" id="metaBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Token Modal -->
+  <div id="tokenModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-small">
+      <h2>API Token</h2>
+      <p class="muted">Enter the server's <code>API_TOKEN</code> from <code>.env</code>. Stored only in this browser's localStorage.</p>
+      <input id="tokenInput" type="password" placeholder="Bearer token..." class="full-input" />
+      <div class="btn-row">
+        <button id="saveTokenBtn" class="btn btn-primary">Save</button>
+        <button id="clearTokenBtn" class="btn btn-secondary">Clear</button>
+        <button id="closeTokenBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
