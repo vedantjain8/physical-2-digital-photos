@@ -6,8 +6,8 @@
 signing.properties
 
 # Runtime data
-data/
-server/data/
+/data/
+/server/data/
 *.db
 *.db-wal
 *.db-shm
