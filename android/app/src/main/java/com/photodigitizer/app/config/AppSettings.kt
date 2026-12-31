@@ -4,7 +4,7 @@ import java.util.UUID
 
 /**
  * Editable runtime configuration stored in DataStore.
- * Public repo ships zero hardcoded IPs, tokens, or hostnames.
+ * No hardcoded IPs, tokens, or hostnames.
  */
 data class AppSettings(
     val serverHost: String = "",

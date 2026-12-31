@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Android network_security_config.xml does NOT support CIDR ranges (e.g. 100.64.0.0/10
-  for Tailscale or 192.168.0.0/16 for LAN). Because this public repository keeps the
-  server IP/hostname fully dynamic in user Settings, cleartext HTTP must be permitted
+  for Tailscale or 192.168.0.0/16 for LAN). Because the server IP/hostname is
+  configured dynamically in user Settings, cleartext HTTP must be permitted
   at base-config level.
 
   Security trade-off:

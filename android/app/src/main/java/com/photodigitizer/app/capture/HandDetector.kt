@@ -16,7 +16,7 @@ data class HandCheckResult(
 
 /**
  * MediaPipe Hand Landmarker wrapper.
- * Loads assets/hand_landmarker.task (not committed to the public repo; fetched by setup/CI).
+ * Loads assets/hand_landmarker.task (gitignored; fetched during setup or CI).
  * Fails loudly in logs and surfaces availability so the UI can warn the user clearly.
  */
 class HandDetector(

@@ -16,7 +16,7 @@ Authorization: Bearer <API_TOKEN>
 | Endpoint | Auth required |
 | --- | --- |
 | `GET /api/v1/health` | **No** (allows fast reachability checks; returns `{ "auth_configured": bool }` without leaking secrets) |
-| `POST /api/v1/captures` | **Yes** (`401 Unauthorized` if missing or invalid when `API_TOKEN` is configured) |
+| `POST /api/v1/captures` | **Yes** (`401` if invalid/missing; `503 AUTH_NOT_CONFIGURED` if `API_TOKEN` is unset and `ALLOW_UNAUTHENTICATED=false`) |
 | `GET /api/v1/captures/{capture_id}` | **Yes** |
 
 ---
@@ -31,11 +31,15 @@ Checks server liveness and readiness. Does **not** depend on Immich being reacha
 {
   "status": "ok",
   "version": "0.1.0",
+  "auth_configured": true,
   "immich_configured": true,
   "immich_version_target": "4.0.0",
   "date_reading_enabled": false,
+  "worker_concurrency": 2,
+  "auto_rotate_enabled": true,
   "pending_jobs": 0,
-  "needs_review_count": 0
+  "needs_review_count": 0,
+  "total_scans": 0
 }
 ```
 
@@ -81,6 +85,10 @@ records it in SQLite, enqueues background processing (for `type=photo`) or regis
 {
   "capture_id": "2c8b4e3a-7f12-4a9b-8e21-1f5a7b9d0c11",
   "media_id": "8a1d3c2e-5f4b-4e8a-9c71-2b4d6e8f0a22",
+  "scan_number": 42,
+  "scan_label": "#0042",
+  "device_id": "device-uuid",
+  "device_name": "Galaxy S21 FE",
   "type": "photo",
   "calibration_kind": null,
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -112,11 +120,14 @@ All errors return JSON:
 | `400` | `INVALID_SHA256` | Malformed `sha256` or UUID field |
 | `400` | `INVALID_CALIBRATION_KIND` | Missing/invalid `calibration_kind` when `type=calibration` |
 | `401` | `UNAUTHORIZED` | Missing or wrong Bearer token |
+| `403` | `INVALID_PATH` | Stored file path failed `DATA_DIR` containment check |
 | `409` | `CAPTURE_ID_CONFLICT` | Same `capture_id` already stored with a different `sha256` |
 | `413` | `FILE_TOO_LARGE` | Upload exceeds `MAX_UPLOAD_MB` |
+| `415` | `UNSUPPORTED_MEDIA_TYPE` | Payload is missing valid JPEG SOI magic bytes (`0xFF 0xD8 0xFF`) |
 | `422` | `SHA256_MISMATCH` | Computed file SHA-256 did not match supplied `sha256` (client retries) |
 | `422` | `VALIDATION_ERROR` | Missing required multipart fields |
 | `500` | `STORAGE_ERROR` | Disk write/fsync failed (nothing acknowledged; client retries) |
+| `503` | `AUTH_NOT_CONFIGURED` | `API_TOKEN` is unset and `ALLOW_UNAUTHENTICATED=false` |
 
 ---
 
